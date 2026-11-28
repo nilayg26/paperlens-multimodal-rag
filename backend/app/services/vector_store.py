@@ -5,6 +5,7 @@ using Google Gemini embeddings (`models/text-embedding-004`).
 """
 
 import json
+import chromadb.config
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
@@ -28,6 +29,7 @@ def get_vector_store() -> Chroma:
         collection_name=COLLECTION_NAME,
         embedding_function=get_embeddings(),
         persist_directory=str(settings.chroma_dir),
+        client_settings=chromadb.config.Settings(anonymized_telemetry=False),
     )
 
 

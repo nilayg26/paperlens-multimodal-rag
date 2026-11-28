@@ -24,6 +24,20 @@ def get_gemini_llm(temperature: float = 0.2) -> ChatGoogleGenerativeAI:
     )
 
 
+def _extract_text(content: object) -> str:
+    """
+    Normalize LangChain message content to a clean string.
+    Some models (e.g., Gemma) return a list like [thinking_text, final_answer];
+    in that case we take the final element.
+    """
+    if isinstance(content, list) and content:
+        last_item = content[-1]
+        if isinstance(last_item, dict):
+            return str(last_item.get("text", "")).strip()
+        return str(last_item).strip()
+    return str(content).strip()
+
+
 def _encode_image_base64(image_path: str) -> str:
     """Read a local PNG image and encode it as a base64 data URL string."""
     raw_bytes = Path(image_path).read_bytes()
@@ -43,7 +57,7 @@ def summarize_table_html(html_table: str) -> str:
         f"HTML Table:\n{html_table}"
     )
     response = llm.invoke([HumanMessage(content=prompt)])
-    return str(response.content).strip()
+    return _extract_text(response.content)
 
 
 def summarize_figure_image(image_path: str) -> str:
@@ -71,7 +85,7 @@ def summarize_figure_image(image_path: str) -> str:
         ]
     )
     response = llm.invoke([message])
-    return str(response.content).strip()
+    return _extract_text(response.content)
 
 
 def generate_paper_brief(paper_title: str, sample_text: str) -> dict:
@@ -95,7 +109,7 @@ Paper Excerpts:
 {sample_text[:18000]}
 """
     response = llm.invoke([HumanMessage(content=prompt)])
-    raw = str(response.content).strip()
+    raw = _extract_text(response.content)
 
     # Strip accidental markdown fences if the model includes them
     if raw.startswith("```"):
@@ -165,4 +179,4 @@ def answer_multimodal_question(
             )
 
     response = llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=content_blocks)])
-    return str(response.content).strip()
+    return _extract_text(response.content)

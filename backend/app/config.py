@@ -20,7 +20,7 @@ class Settings(BaseSettings):
 
     # Gemini models used across ingestion and Q&A
     gemini_chat_model: str = "gemini-2.5-flash"
-    gemini_embedding_model: str = "models/text-embedding-004"
+    gemini_embedding_model: str = "models/gemini-embedding-001"
 
     # CORS origin for the Next.js frontend
     frontend_url: str = "http://localhost:3000"

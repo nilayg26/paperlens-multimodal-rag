@@ -5,9 +5,16 @@ and groups them cleanly by section titles using `chunk_by_title`.
 """
 
 import base64
+import io
 from dataclasses import dataclass, field
 from pathlib import Path
+from PIL import Image
 from unstructured.partition.pdf import partition_pdf
+
+# Minimum dimensions and file size to keep an extracted image.
+# Filters out tiny decorative journal logos, badges, and bullet icons.
+MIN_IMAGE_BYTES = 8 * 1024
+MIN_IMAGE_DIMENSION = 100
 
 
 @dataclass
@@ -89,14 +96,25 @@ def parse_research_pdf(pdf_path: str, paper_id: int, assets_dir: Path) -> list[P
                 if html:
                     tables.append(ParsedTable(html=html, page_number=sub_page))
 
-            # 2. Decode and save base64 figures/charts as PNG files
+            # 2. Decode and save base64 figures/charts as PNG files (skip tiny decorative icons)
             elif sub_category == "Image":
                 b64_data = getattr(sub.metadata, "image_base64", None)
                 if b64_data:
+                    raw_bytes = base64.b64decode(b64_data)
+                    if len(raw_bytes) < MIN_IMAGE_BYTES:
+                        continue
+                    try:
+                        with Image.open(io.BytesIO(raw_bytes)) as pil_img:
+                            width, height = pil_img.size
+                        if width < MIN_IMAGE_DIMENSION or height < MIN_IMAGE_DIMENSION:
+                            continue
+                    except Exception:
+                        continue
+
                     image_counter += 1
                     filename = f"fig_{image_counter}.png"
                     disk_path = paper_assets_dir / filename
-                    disk_path.write_bytes(base64.b64decode(b64_data))
+                    disk_path.write_bytes(raw_bytes)
 
                     images.append(
                         ParsedImage(
