@@ -1,0 +1,27 @@
+# Web Framework & Server
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# Configuration
+python-dotenv==1.0.1
+pydantic-settings==2.7.1
+
+# Database (MySQL via SQLAlchemy + PyMySQL driver)
+sqlalchemy==2.0.36
+pymysql==1.1.1
+cryptography==44.0.0
+
+# PDF Parsing & Multimodal Extraction
+unstructured[pdf]==0.16.11
+pdfminer.six==20240706
+onnx==1.17.0
+protobuf==5.29.6
+pillow==11.0.0
+
+# AI, LangChain & Vector Database
+langchain==0.3.13
+langchain-community==0.3.13
+langchain-google-genai==2.0.8
+langchain-chroma==0.2.0
+chromadb==0.5.23
